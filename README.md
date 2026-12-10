@@ -65,23 +65,45 @@ If extension compilation fails, check that `nvcc --version` matches the PyTorch 
 
 ## 3. Data preparation
 
-Download the public sparse-view DIR inputs linked from the X²-GS project page (<https://x2-gaussian.github.io/>) and arrange the files as follows:
+Download the public DIR inputs linked from the X²-GS project page (<https://x2-gaussian.github.io/>). The downloaded DIR files are the original full-view inputs and use names without the `_sparse50` suffix:
+
+```text
+data/dir_4d_case1.pickle
+data/dir_4d_case2.pickle
+data/dir_4d_case3.pickle
+data/dir_4d_case4.pickle
+data/dir_4d_case5.pickle
+```
+
+The `_sparse50` files used by the released configurations are **not distributed directly**. They are derived locally by uniformly retaining 50% of the training projections. The original DIR files contain 300 training projections and 100 validation projections per case; the sparse training split therefore contains 150 training projections, while the 100 validation projections are unchanged. Generate both the sparse projection files and their matching FDK initialization files as follows. The first command only manipulates the pickle file; the second command requires the TIGRE installation described below.
+
+```bash
+for case_id in 1 2 3 4 5; do
+  python tools/create_robustness_datasets.py \
+    --input "data/dir_4d_case${case_id}.pickle" \
+    --output_dir data/ \
+    --view_ratio 0.5 \
+    --view_strategy uniform
+
+  python initialize_pcd.py \
+    --data "data/dir_4d_case${case_id}_sparse50.pickle" \
+    --output "data/init_dir_4d_case${case_id}_sparse50.npy"
+done
+```
+
+This produces the files expected by `configs/leo_case{1..5}.yml` and the reproduction scripts:
 
 ```text
 data/dir_4d_case1_sparse50.pickle
-data/dir_4d_case2_sparse50.pickle
-data/dir_4d_case3_sparse50.pickle
-data/dir_4d_case4_sparse50.pickle
+...
 data/dir_4d_case5_sparse50.pickle
 
 data/init_dir_4d_case1_sparse50.npy
-data/init_dir_4d_case2_sparse50.npy
-data/init_dir_4d_case3_sparse50.npy
-data/init_dir_4d_case4_sparse50.npy
+...
 data/init_dir_4d_case5_sparse50.npy
 ```
 
-Each initialization filename must match its dataset filename with the `init_` prefix. The datasets themselves are not redistributed here.
+Do **not** simply rename the downloaded `init_dir_4d_case*.npy` files. Those initialization files correspond to the original full-view inputs. The sparse-view initialization should be recomputed from the sparse projections so that initialization and training follow the same acquisition protocol. Each initialization filename must match its dataset filename with the `init_` prefix. The datasets themselves are not redistributed here.
 
 ### Custom data and preprocessing
 
@@ -105,7 +127,7 @@ TIGRE is not needed during training when a matching initialization file is alrea
 
 The supplied configurations use:
 
-- 50 projections per case,
+- 150 training projections per case (a uniform 50% subset of the original 300 training projections),
 - 40,000 optimization iterations,
 - `seed: 0`,
 - 1,024 anchors,

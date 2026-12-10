@@ -4,7 +4,7 @@ This directory contains the curated utilities needed to reproduce the preprocess
 
 Core protocols and metrics:
 
-- `create_robustness_datasets.py`: sparse-view and breathing-phase perturbation inputs.
+- `create_robustness_datasets.py`: sparse-view and breathing-phase perturbation inputs. For the released DIR protocol, use `--view_ratio 0.5 --view_strategy uniform` to derive the 150-view `*_sparse50.pickle` training inputs from the original 300-view DIR files.
 - `create_heldout_views_split.py`: strict held-out projection-angle splits.
 - `create_phase_holdout_split.py`: held-out respiratory-phase protocol.
 - `add_projection_noise.py`: Poisson/Gaussian projection-noise corruption inputs.
