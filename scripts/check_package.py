@@ -9,6 +9,7 @@ FORBIDDEN_DIRS = {"log", "logs", "output", "outputs", "checkpoints", ".ipynb_che
 FORBIDDEN_SUFFIXES = {".pyc", ".pyo", ".so", ".o", ".a", ".pt", ".pth", ".ckpt", ".npy", ".npz", ".pickle", ".pkl", ".nii", ".gz", ".zip", ".rar", ".7z"}
 ALLOW_EMPTY = {ROOT / "data" / ".gitkeep", ROOT / "output" / ".gitkeep"}
 TEXT_SUFFIXES = {".py", ".yml", ".yaml", ".txt", ".md", ".sh", ".cpp", ".cu", ".h", ".hpp", ".inl", ".cmake", ""}
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".svg"}
 PROJECT_IDENTITY_PATTERNS = {
     "private/absolute path": re.compile(r"/root/|/home/|/Users/|autodl", re.IGNORECASE),
     "author account": re.compile(r"yuyouxixi|vortex778", re.IGNORECASE),
@@ -29,7 +30,8 @@ for path in ROOT.rglob("*"):
         errors.append(f"forbidden binary/data artifact: {rel}")
     if path.stat().st_size > 5 * 1024 * 1024:
         errors.append(f"file exceeds 5 MiB: {rel}")
-    if path.suffix.lower() not in TEXT_SUFFIXES:
+    is_docs_image = rel.parts[:2] == ("docs", "figures") and path.suffix.lower() in IMAGE_SUFFIXES
+    if path.suffix.lower() not in TEXT_SUFFIXES and not is_docs_image:
         errors.append(f"unexpected file type: {rel}")
     if path.suffix == ".py":
         try:

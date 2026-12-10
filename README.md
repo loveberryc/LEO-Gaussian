@@ -12,6 +12,16 @@ LEO-Gaussian reconstructs continuous-time 4D cone-beam CT volumes from sparse pr
 
 The camera-ready interpretation is important: the reported accuracy is driven primarily by the channel-wise allocation in Eq. (8) — translation is anchor-weighted, scale remains freely corrected, and rotation is damped — while the anchor scaffold primarily provides compact structure, coherent optimization, and computational efficiency. The code does **not** treat anchor displacements as registration-quality physical particle trajectories.
 
+## Method overview
+
+<p align="center">
+  <img src="docs/figures/figure1_method_overview.png" width="96%" alt="LEO-Gaussian method overview">
+</p>
+
+<p align="center">
+  <em>Figure 1. LEO-Gaussian uses a low-dimensional Lagrangian anchor scaffold for coherent center corrections and an Eulerian factorized 4D field for localized covariance residuals. Channel-wise splitting applies anisotropic gains before projection-domain supervision.</em>
+</p>
+
 ## 1. Repository structure
 
 - `train.py`: training, regularization, checkpointing, and in-training evaluation.
@@ -27,6 +37,7 @@ The camera-ready interpretation is important: the reported accuracy is driven pr
 - `x2_gaussian/`: data loading, Gaussian representation, deformation model, rendering, losses, and utilities.
 - `x2_gaussian/submodules/`: CUDA rasterization, voxelization, and KNN extensions.
 - `tools/`: preprocessing, robustness-split, evaluation, baseline, and deformation-diagnostic utilities.
+- `docs/figures/`: paper figures used in this README.
 
 ## 2. Environment
 
@@ -239,7 +250,25 @@ python eval_from_saved_vols.py --help
 
 The repository also retains research switches from the development branch. They are not part of the paper's default algorithm unless explicitly enabled in `configs/leo_case*.yml`.
 
-## 7. Reproducibility statement
+## 7. Results and paper figures
+
+<p align="center">
+  <img src="docs/figures/figure2_gain_sensitivity.png" width="96%" alt="Sensitivity to channel-wise gains">
+</p>
+
+<p align="center">
+  <em>Figure 2. Sensitivity to the channel-wise gains <strong>(w<sub>T</sub>, η<sub>s</sub>, η<sub>r</sub>)</strong> on DIR. The released default is <strong>(0.99, 1.0, 0.01)</strong>.</em>
+</p>
+
+<p align="center">
+  <img src="docs/figures/dir_case2_temporal_qualitative.png" width="92%" alt="Qualitative DIR case2 reconstructions across respiratory phases">
+</p>
+
+<p align="center">
+  <em>Representative DIR case2 reconstructions across respiratory phases. Columns compare GT, FDK, R²-GS, X²-GS, and LEO-Gaussian.</em>
+</p>
+
+## 8. Reproducibility statement
 
 ### Seeds and number of runs
 
@@ -262,7 +291,7 @@ The final setting was selected as a stable anchor-dominant interior operating po
 
 The camera-ready experimental environment used an Ubuntu 20.04 workstation with an Intel Xeon Platinum 8352V CPU, 503 GB RAM, and one NVIDIA GeForce RTX 4080 SUPER GPU with approximately 32 GB memory. The released reference software stack is Python 3.9, PyTorch 2.1.2, and CUDA 11.8. Runtime varies with hardware, data loading, and extension compilation flags.
 
-## 8. License and citation
+## 9. License and citation
 
 The LEO-Gaussian implementation in this repository is released under the MIT License; see `LICENSE`. CUDA rasterization/voxelization and KNN extensions retain their original license files and notices. The rasterizer/voxelizer is derived from the R2-Gaussian implementation, and GLM headers are included under the corresponding `third_party` directory. Please comply with both this repository's license and the third-party licenses.
 
@@ -276,6 +305,6 @@ If you use this code, please cite the paper. A proceedings BibTeX entry will be 
   year      = {2027}
 }
 ```
-## 9. Acknowledgements
+## 10. Acknowledgements
 
 This implementation builds upon the public X²-Gaussian, R²-Gaussian, 4D Gaussians, X-Gaussian, NAF/SAX-NeRF, and TIGRE code bases and dataset conventions. The bundled CUDA rasterization/voxelization and KNN extensions retain their original copyright notices and licenses. We thank the authors of those projects for making their implementations available.
