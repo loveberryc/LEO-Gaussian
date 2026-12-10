@@ -1,0 +1,34 @@
+source_path: data/dir_4d_case1_sparse50.pickle
+model_path: ./output/case1_leo
+eval: true
+iterations: 40000
+coarse_iter: 5000
+seed: 0
+
+lambda_tv: 0.0
+lambda_prior: 0.0
+lambda_prior_3d: 0.01
+
+use_anchor_deformation: true
+use_boosted: true
+num_anchors: 1024
+anchor_k: 10
+mask_ratio: 0.0
+transformer_dim: 64
+transformer_heads: 4
+transformer_layers: 2
+anchor_time_embed_dim: 16
+anchor_pos_embed_dim: 32
+lambda_phys: 0.0
+lambda_anchor_smooth: 0.0
+
+# Paper Eq. (8): (w_T, eta_s, eta_r) = (0.99, 1.0, 0.01)
+s4_dx_anchor_weight: 0.99
+s4_ds_hex_weight: 1.0
+s4_dr_hex_weight: 0.01
+
+test_iterations: [40000]
+save_iterations: [40000]
+checkpoint_iterations: [40000]
+save_checkpoint: true
+eval_temporal_metrics: true

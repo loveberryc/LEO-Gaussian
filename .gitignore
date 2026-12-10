@@ -1,0 +1,13 @@
+data/*
+!data/.gitkeep
+output/*
+!output/.gitkeep
+log/
+*.log
+__pycache__/
+*.py[cod]
+*.so
+*.o
+build/
+*.egg-info/
+.ipynb_checkpoints/
